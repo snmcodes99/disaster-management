@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Map - Disaster Relief</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f5;
+        }
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        header a {
+            color: #3498db;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+        .container {
+            display: flex;
+            height: calc(100vh - 80px);
+        }
+        .sidebar {
+            width: 350px;
+            background: white;
+            padding: 20px;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+        #map {
+            flex: 1;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        select, button {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        .info-box {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+        .info-box h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        .blink {
+            animation: blink 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🗺️ Live Disaster Relief Map</h1>
+        <a href="index.html">← Back to Home</a>
+    </header>
+
+    <div class="container">
+        <div class="sidebar">
+            <h2>Shortest Path Finder</h2>
+            <div class="form-group">
+                <label>Source City:</label>
+                <select id="srcCity"></select>
+            </div>
+            <div class="form-group">
+                <label>Destination City:</label>
+                <select id="destCity"></select>
+            </div>
+            <button onclick="findPath()">Find Shortest Path</button>
+            <button onclick="clearPath()" style="background: #e74c3c;">Clear Path</button>
+
+            <div class="info-box" id="pathInfo" style="display:none;">
+                <h3>Path Information</h3>
+                <p><strong>Distance:</strong> <span id="pathDistance"></span> km</p>
+                <p><strong>Route:</strong> <span id="pathRoute"></span></p>
+            </div>
+        </div>
+
+        <div id="map"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script>
+        const API = 'http://localhost:5000/api';
+        let map, cities = [], roads = [];
+        let cityMarkers = {};
+        let pathLayer = null;
+
+        async function init() {
+            map = L.map('map').setView([20.5937, 78.9629], 5);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            await loadData();
+            renderMap();
+        }
+
+        async function loadData() {
+            const response = await fetch(`${API}/graph-info`);
+            const data = await response.json();
+            cities = data.cities;
+            roads = data.roads;
+
+            const srcSelect = document.getElementById('srcCity');
+            const destSelect = document.getElementById('destCity');
+            srcSelect.innerHTML = '';
+            destSelect.innerHTML = '';
+
+            cities.forEach(city => {
+                srcSelect.innerHTML += `<option value="${city.id}">${city.name}</option>`;
+                destSelect.innerHTML += `<option value="${city.id}">${city.name}</option>`;
+            });
+        }
+
+        function renderMap() {
+            cities.forEach(city => {
+                const color = city.damage > 5 ? 'red' : 'blue';
+                const marker = L.circleMarker([city.lat, city.lon], {
+                    radius: 8,
+                    fillColor: color,
+                    color: 'white',
+                    weight: 2,
+                    fillOpacity: 0.8
+                }).addTo(map);
+
+                marker.bindPopup(`
+                    <b>${city.name}</b><br>
+                    Population: ${city.population}<br>
+                    Damage Level: ${city.damage}/10<br>
+                    Resources: ${city.resources}
+                `);
+
+                cityMarkers[city.id] = marker;
+            });
+
+            roads.forEach(road => {
+                const srcCity = cities.find(c => c.id === road.src);
+                const destCity = cities.find(c => c.id === road.dest);
+                if (srcCity && destCity) {
+                    L.polyline([
+                        [srcCity.lat, srcCity.lon],
+                        [destCity.lat, destCity.lon]
+                    ], {
+                        color: '#3498db',
+                        weight: 2,
+                        opacity: 0.6
+                    }).addTo(map);
+                }
+            });
+        }
+
+        async function findPath() {
+            const src = document.getElementById('srcCity').value;
+            const dest = document.getElementById('destCity').value;
+
+            if (src === dest) {
+                alert('Source and destination must be different!');
+                return;
+            }
+
+            const response = await fetch(`${API}/shortest-path?src=${src}&dest=${dest}`);
+            const data = await response.json();
+
+            if (data.success) {
+                clearPath();
+
+                const pathCoords = data.path.map(cityId => {
+                    const city = cities.find(c => c.id === cityId);
+                    return [city.lat, city.lon];
+                });
+
+                pathLayer = L.polyline(pathCoords, {
+                    color: '#f39c12',
+                    weight: 4,
+                    opacity: 0.9
+                }).addTo(map);
+
+                map.fitBounds(pathLayer.getBounds(), { padding: [50, 50] });
+
+                const routeNames = data.path.map(id => cities.find(c => c.id === id).name).join(' → ');
+                document.getElementById('pathDistance').textContent = data.distance;
+                document.getElementById('pathRoute').textContent = routeNames;
+                document.getElementById('pathInfo').style.display = 'block';
+            } else {
+                alert('No path found between these cities!');
+            }
+        }
+
+        function clearPath() {
+            if (pathLayer) {
+                map.removeLayer(pathLayer);
+                pathLayer = null;
+            }
+            document.getElementById('pathInfo').style.display = 'none';
+        }
+
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Relief Management System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        nav {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 40px;
+        }
+        .nav-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-decoration: none;
+            transition: transform 0.3s, box-shadow 0.3s;
+            text-align: center;
+        }
+        .nav-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        .nav-card h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+        .nav-card p {
+            opacity: 0.9;
+        }
+        .features {
+            padding: 40px;
+            background: #f8f9fa;
+        }
+        .features h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .feature {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .feature h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚨 Disaster Relief Management System</h1>
+            <p class="subtitle">Powered by C Engine + Flask + Real-time Mapping</p>
+        </header>
+
+        <nav>
+            <a href="map.html" class="nav-card">
+                <h2>🗺️ Live Map</h2>
+                <p>View cities, roads, and compute shortest paths</p>
+            </a>
+            <a href="cities.html" class="nav-card">
+                <h2>🏙️ Cities</h2>
+                <p>Manage city data and resources</p>
+            </a>
+            <a href="roads.html" class="nav-card">
+                <h2>🛣️ Roads</h2>
+                <p>Add and view road connections</p>
+            </a>
+            <a href="requests.html" class="nav-card">
+                <h2>🆘 Requests</h2>
+                <p>Create disaster relief requests</p>
+            </a>
+            <a href="allocate.html" class="nav-card">
+                <h2>📦 Allocate</h2>
+                <p>Process resource allocations</p>
+            </a>
+            <a href="logs.html" class="nav-card">
+                <h2>📋 Logs</h2>
+                <p>View system activity logs</p>
+            </a>
+        </nav>
+    </div>
+</body>
+</html>
